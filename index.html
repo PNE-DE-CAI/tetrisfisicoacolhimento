@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tetris Físico • Replanejamento Escolar 2026 • SEDUC SP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Serif+4:wght@400;700;900&family=DM+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf8f2;
+      --ink: #1a1612;
+      --accent: #d32f2f;
+      --gold: #ffb347;
+      --blue: #0a2f6c;
+      --grid-line: #c8c0b4;
+      --cut-line: #b0a898;
+      --page-pad: 14mm;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ====== SCREEN HEADER ====== */
+    .screen-header {
+      max-width: 800px;
+      margin: 0 auto 24px;
+      padding: 20px;
+      text-align: center;
+    }
+    .screen-header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: 2px;
+      color: var(--blue);
+    }
+    .screen-header p {
+      font-size: 0.95rem;
+      color: #6b5e50;
+      margin-top: 4px;
+    }
+    .screen-header .btn-print {
+      display: inline-block;
+      margin-top: 14px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 60px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #771d1d;
+      transition: transform 0.1s;
+    }
+    .screen-header .btn-print:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #771d1d;
+    }
+    @media print { .screen-header { display: none; } }
+
+    /* ====== PAGINA 1: TABULEIRO ====== */
+    .page {
+      max-width: 210mm;
+      margin: 0 auto 30px;
+      padding: 6mm;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+    }
+    @media print {
+      .page {
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+        margin: 0;
+        page-break-after: always;
+      }
+    }
+
+    .page-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--blue);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .page-title-bar .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .page-title-bar .left img {
+      height: 38px;
+      border-radius: 8px;
+      background: white;
+      padding: 2px;
+    }
+    .page-title-bar .left .info {
+      line-height: 1.25;
+    }
+    .page-title-bar .left .info strong {
+      font-size: 0.85rem;
+      color: var(--blue);
+      display: block;
+    }
+    .page-title-bar .left .info span {
+      font-size: 0.7rem;
+      color: #6b5e50;
+      font-family: 'DM Mono', monospace;
+    }
+    .page-title-bar .badge {
+      background: var(--accent);
+      color: white;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      padding: 4px 16px;
+      border-radius: 40px;
+      letter-spacing: 2px;
+    }
+
+    /* ====== TABULEIRO GRID ====== */
+    .board-section {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .board-frame {
+      border: 3px solid var(--blue);
+      border-radius: 8px;
+      padding: 4px;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(20, 1fr);
+      gap: 1px;
+      background: var(--grid-line);
+      border: 1px solid var(--grid-line);
+      width: 140mm;
+      aspect-ratio: 10/20;
+    }
+    .board-grid .cell {
+      background: #f5f0e6;
+      position: relative;
+    }
+    /* Linha-destaque a cada 4 linhas */
+    .board-grid .cell.row-marker::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.5;
+    }
+
+    .board-sidebar {
+      flex: 1;
+      min-width: 55mm;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rules-box {
+      background: #fef9ee;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+    .rules-box h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .rules-box ol {
+      padding-left: 16px;
+    }
+    .rules-box ol li {
+      margin-bottom: 3px;
+    }
+    .scoring-box {
+      background: #eef2ff;
+      border: 2px solid #93a8d6;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+    .scoring-box h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      color: var(--blue);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .legend-box {
+      background: #f0fdf4;
+      border: 2px solid #86cfac;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.68rem;
+    }
+    .legend-box h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.95rem;
+      color: #166534;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+    .legend-items {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    .page-footer {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.62rem;
+      color: #8a7e70;
+      border-top: 1px solid #ddd;
+      padding-top: 5px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ====== PAGINA 2 e 3: PEÇAS ====== */
+    .pieces-section {
+      margin-top: 16px;
+    }
+    .pieces-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .piece-card {
+      border: 2px dashed var(--cut-line);
+      border-radius: 12px;
+      padding: 10px;
+      position: relative;
+      page-break-inside: avoid;
+    }
+    .piece-card .piece-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .piece-card .piece-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      color: white;
+      background: var(--ink);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .piece-card .piece-word-label {
+      font-family: 'DM Mono', monospace;
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .piece-card .piece-meaning {
+      font-size: 0.62rem;
+      color: #888;
+      margin-bottom: 6px;
+      font-style: italic;
+    }
+    .piece-shape {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      margin: 0 auto;
+    }
+    .piece-row {
+      display: flex;
+      gap: 1px;
+    }
+    .piece-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-weight: 700;
+      font-size: 0.42rem;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .piece-cell.empty {
+      background: transparent !important;
+      border: none;
+    }
+    .piece-card .scissors {
+      position: absolute;
+      top: -8px;
+      left: 10px;
+      font-size: 0.85rem;
+    }
+
+    /* cores das peças */
+    .color-0 { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .color-1 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .color-2 { background: linear-gradient(135deg, #10b981, #059669); }
+    .color-3 { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .color-4 { background: linear-gradient(135deg, #a855f7, #9333ea); }
+    .color-5 { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .color-6 { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+    .color-7 { background: linear-gradient(135deg, #ec4899, #db2777); }
+    .color-8 { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .color-9 { background: linear-gradient(135deg, #84cc16, #65a30d); }
+    .color-10 { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .color-11 { background: linear-gradient(135deg, #e11d48, #be123c); }
+
+    /* dica de recorte */
+    .cut-tip {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #999;
+      margin: 10px 0 4px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* dupla colisão em telas menores */
+    @media (max-width: 650px) {
+      .pieces-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .board-grid {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      .piece-cell {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .page + .page {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BOTÃO DE IMPRESSÃO (só tela) -->
+  <div class="screen-header">
+    <h1>🧩 TETRIS FÍSICO DAS PALAVRAS-CHAVE</h1>
+    <p>Replanejamento Escolar 2026 — 3º Bimestre — URE Caieiras — SEDUC SP</p>
+    <button class="btn-print" onclick="window.print()">🖨️ IMPRIMIR JOGO COMPLETO</button>
+    <p style="margin-top:8px; font-size:0.78rem; color:#999;">Dica: Imprima em papel A4, recorte as peças na linha tracejada e organize no tabuleiro!</p>
+  </div>
+
+  <!-- ==================== PÁGINA 1: TABULEIRO + REGRAS ==================== -->
+  <div class="page" id="page-board">
+    <div class="page-title-bar">
+      <div class="left">
+        <img src="https://i.ibb.co/0p01LzxB/logo3de.jpg" alt="SEDUC" onerror="this.style.display='none'">
+        <div class="info">
+          <strong>Secretaria da Educação do Estado de São Paulo</strong>
+          <span>URE CAIEIRAS — Replanejamento Escolar 2026 — 3º Bimestre</span>
+        </div>
+      </div>
+      <div class="badge">TABULEIRO</div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-frame">
+        <div class="board-grid" id="boardGrid">
+          <!-- 10x20 = 200 células geradas via JS -->
+        </div>
+      </div>
+
+      <div class="board-sidebar">
+        <div class="rules-box">
+          <h3>📋 COMO JOGAR</h3>
+          <ol>
+            <li>Recorte as <strong>12 peças</strong> nas páginas seguintes.</li>
+            <li>Cada peça representa uma <strong>palavra-chave</strong> do Replanejamento 2026.</li>
+            <li>Posicione as peças no tabuleiro, de baixo para cima, sem sobrepor.</li>
+            <li>Complete linhas horizontais (todas as 10 colunas preenchidas) para <strong>"consolidar"</strong> o planejamento.</li>
+            <li>Cada linha completa = <strong>+100 pontos</strong>. Bônus: 2 linhas = 300pt / 3 linhas = 500pt / 4 linhas = 800pt.</li>
+            <li>O jogo termina quando não couberem mais peças. <strong>Desafie-se!</strong></li>
+          </ol>
+        </div>
+
+        <div class="scoring-box">
+          <h3>🏆 PONTUAÇÃO</h3>
+          <p><strong>1 linha</strong> completa → 100 pontos</p>
+          <p><strong>2 linhas</strong> de uma vez → 300 pontos</p>
+          <p><strong>3 linhas</strong> de uma vez → 500 pontos</p>
+          <p><strong>4 linhas</strong> de uma vez → 800 pontos</p>
+          <p style="margin-top:4px; font-size:0.68rem; color:#666;">Registre a pontuação dos professores e compare resultados!</p>
+        </div>
+
+        <div class="legend-box">
+          <h3>🎨 LEGENDA DAS PEÇAS</h3>
+          <div class="legend-items" id="legendItems">
+            <!-- gerado via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      🧠 Tetris Físico — Replanejamento Escolar 2026 — Recuperação + Aprofundamento — Análise 1º Semestre — SEDUC SP
+    </div>
+  </div>
+
+  <!-- ==================== PÁGINA 2: PEÇAS 1–12 ==================== -->
+  <div class="page" id="page-pieces">
+    <div class="page-title-bar">
+      <div class="left">
+        <img src="https://i.ibb.co/0p01LzxB/logo3de.jpg" alt="SEDUC" onerror="this.style.display='none'">
+        <div class="info">
+          <strong>Tetris das Palavras-Chave — Peças para Recorte</strong>
+          <span>Recorte cada peça pela linha tracejada · 12 peças no total</span>
+        </div>
+      </div>
+      <div class="badge">PEÇAS</div>
+    </div>
+
+    <p class="cut-tip">✂️ Recorte cada peça pela linha tracejada</p>
+
+    <div class="pieces-grid" id="piecesGrid">
+      <!-- gerado via JS -->
+    </div>
+
+    <div class="page-footer">
+      🧠 Tetris Físico — Replanejamento Escolar 2026 — Recuperação + Aprofundamento — Análise 1º Semestre — SEDUC SP
+    </div>
+  </div>
+
+  <script>
+    // ====== DADOS DAS 12 PEÇAS ======
+    const PIECES = [
+      {
+        num: 1, word: "PLANEJ", full: "Planejamento",
+        meaning: "Organizar intencionalmente as ações pedagógicas",
+        color: 0,
+        shape: [[1,1,1,1]] // I
+      },
+      {
+        num: 2, word: "ANALIS", full: "Análise",
+        meaning: "Examinar dados e resultados do 1º semestre",
+        color: 1,
+        shape: [[1,1],[1,1]] // O
+      },
+      {
+        num: 3, word: "ORGNIZ", full: "Organização",
+        meaning: "Estruturar recursos e rotinas escolares",
+        color: 2,
+        shape: [[0,1,0],[1,1,1]] // T
+      },
+      {
+        num: 4, word: "RECUP", full: "Recuperação",
+        meaning: "Rever conteúdos essenciais com os alunos",
+        color: 3,
+        shape: [[1,0,0],[1,1,1]] // L
+      },
+      {
+        num: 5, word: "APROF", full: "Aprofundamento",
+        meaning: "Ampliar a compreensão dos temas centrais",
+        color: 4,
+        shape: [[0,0,1],[1,1,1]] // J
+      },
+      {
+        num: 6, word: "RESULT", full: "Resultados",
+        meaning: "Avaliar os avanços alcançados pelos alunos",
+        color: 5,
+        shape: [[0,1,1],[1,1,0]] // S
+      },
+      {
+        num: 7, word: "DESAFI", full: "Desafios",
+        meaning: "Identificar obstáculos e superá-los",
+        color: 6,
+        shape: [[1,1,0],[0,1,1]] // Z
+      },
+      {
+        num: 8, word: "BIMEST", full: "Bimestre",
+        meaning: "3º Bimestre: período de consolidação",
+        color: 7,
+        shape: [[1,1,1],[0,1,0]] // T rotacionado
+      },
+      {
+        num: 9, word: "ESTRAT", full: "Estratégia",
+        meaning: "Definir métodos e abordagens pedagógicas",
+        color: 8,
+        shape: [[1,1,1],[1,0,0]] // L espelhado
+      },
+      {
+        num: 10, word: "AVALIA", full: "Avaliação",
+        meaning: "Verificar aprendizagens de forma contínua",
+        color: 9,
+        shape: [[1,1,1],[0,0,1]] // J espelhado
+      },
+      {
+        num: 11, word: "CONTEU", full: "Conteúdo",
+        meaning: "Selecionar saberes prioritários para recuperação",
+        color: 10,
+        shape: [[1,0],[1,1],[0,1]] // S vertical
+      },
+      {
+        num: 12, word: "COMPET", full: "Competência",
+        meaning: "Desenvolver habilidades alinhadas à BNCC",
+        color: 11,
+        shape: [[0,1],[1,1],[1,0]] // Z vertical
+      }
+    ];
+
+    // ====== GERAR TABULEIRO ======
+    const boardGrid = document.getElementById('boardGrid');
+    for (let r = 0; r < 20; r++) {
+      for (let c = 0; c < 10; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        if (r % 4 === 0 && r > 0) cell.classList.add('row-marker');
+        boardGrid.appendChild(cell);
+      }
+    }
+
+    // ====== GERAR LEGENDA ======
+    const legendItems = document.getElementById('legendItems');
+    PIECES.forEach(p => {
+      const item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML = `<div class="legend-swatch color-${p.color}"></div><span><strong>${p.word}</strong> — ${p.full}</span>`;
+      legendItems.appendChild(item);
+    });
+
+    // ====== GERAR PEÇAS ======
+    const piecesGrid = document.getElementById('piecesGrid');
+    PIECES.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'piece-card';
+
+      // Ícone tesoura
+      const scissors = document.createElement('div');
+      scissors.className = 'scissors';
+      scissors.textContent = '✂️';
+      card.appendChild(scissors);
+
+      // Label
+      const label = document.createElement('div');
+      label.className = 'piece-label';
+      label.innerHTML = `<div class="piece-num">${p.num}</div><div class="piece-word-label">${p.word}</div>`;
+      card.appendChild(label);
+
+      // Significado
+      const meaning = document.createElement('div');
+      meaning.className = 'piece-meaning';
+      meaning.textContent = `${p.full}: ${p.meaning}`;
+      card.appendChild(meaning);
+
+      // Shape
+      const shapeDiv = document.createElement('div');
+      shapeDiv.className = 'piece-shape';
+
+      // Encontrar bounding box para centralizar
+      const maxCols = Math.max(...p.shape.map(r => r.length));
+      p.shape.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'piece-row';
+        for (let i = 0; i < maxCols; i++) {
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'piece-cell';
+          if (i < row.length && row[i] === 1) {
+            cellDiv.classList.add(`color-${p.color}`);
+            cellDiv.textContent = p.word.substring(0, 4);
+          } else {
+            cellDiv.classList.add('empty');
+          }
+          rowDiv.appendChild(cellDiv);
+        }
+        shapeDiv.appendChild(rowDiv);
+      });
+      card.appendChild(shapeDiv);
+
+      piecesGrid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
